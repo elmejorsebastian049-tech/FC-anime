@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FC Anime — Simulador</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #101829;
+      --panel-2: #17233b;
+      --text: #f3f6fc;
+      --muted: #9fb0cc;
+      --accent: #38bdf8;
+      --accent-2: #a855f7;
+      --gold: #fbbf24;
+      --silver: #cbd5e1;
+      --bronze: #d97706;
+      --border: rgba(255,255,255,0.1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #13203a 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 12px 12px 84px;
+    }
+    .app { max-width: 1080px; margin: 0 auto; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card h2, .card h3 { margin: 0 0 10px; font-size: 1.05rem; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    input, select, button {
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: var(--panel-2);
+    }
+    button { cursor: pointer; font-weight: 600; transition: transform 0.08s ease; }
+    button:active { transform: scale(0.98); }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), #2563eb); border: none; color: #fff; }
+    .btn-purple { background: linear-gradient(135deg, var(--accent-2), #7c3aed); border: none; color: #fff; }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); border: none; color: #111; }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .b-Bronce { background: rgba(217,119,6,0.22); color: #fbbf24; border: 1px solid rgba(217,119,6,0.5); }
+    .b-Plata { background: rgba(203,213,225,0.2); color: #e2e8f0; border: 1px solid rgba(203,213,225,0.45); }
+    .b-Oro { background: rgba(251,191,36,0.22); color: #fde047; border: 1px solid rgba(251,191,36,0.55); }
+    .b-Especial { background: rgba(168,85,247,0.25); color: #e9d5ff; border: 1px solid rgba(168,85,247,0.6); }
+    .shiny-tag {
+      background: linear-gradient(90deg, #ff6b6b, #ffd93d, #6bcb77, #4d96ff);
+      color: #090d16;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+    }
+    .stats-6 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 5px 10px;
+      margin-top: 8px;
+      font-size: 0.82rem;
+    }
+    .stat-item {
+      display: flex;
+      justify-content: space-between;
+      background: rgba(255,255,255,0.04);
+      padding: 4px 8px;
+      border-radius: 7px;
+    }
+    .stat-item span { color: var(--muted); font-weight: 700; }
+    .stat-item strong { color: var(--text); }
+    .ovr { font-size: 1.3rem; font-weight: 800; color: var(--gold); }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    .scoreboard {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .score-num { font-size: 1.6rem; font-weight: 800; color: var(--gold); }
+    .clock-pill {
+      background: #090e1a;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .log {
+      background: #090e1a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      max-height: 260px;
+      overflow-y: auto;
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+    .packs-grid, .roster-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 10px;
+    }
+    .char-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .char-card.shiny {
+      box-shadow: 0 0 0 1px rgba(251,191,36,0.6), 0 0 16px rgba(56,189,248,0.2);
+    }
+    .slot-row {
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .pos-tag {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 6px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.82rem;
+      color: var(--accent);
+    }
+    .bottom-nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(10, 16, 30, 0.96);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      padding: 6px 8px;
+      z-index: 30;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 8px 4px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .nav-btn.active {
+      background: var(--panel-2);
+      color: var(--accent);
+      border: 1px solid rgba(56,189,248,0.35);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- PESTAÑA 1: PARTIDO -->
+    <section id="tab-match" class="tab-pane active">
+      <div class="card">
+        <h2>Partido Simulado</h2>
+        <div class="row" style="margin-bottom: 10px;">
+          <select id="rivalSelect" style="flex: 1; min-width: 200px;"></select>
+          <button class="btn-gold" id="startMatchBtn">Iniciar</button>
+          <button id="pauseMatchBtn">Pausar</button>
+          <button id="speedMatchBtn">Velocidad: 1x</button>
+        </div>
+        <div class="scoreboard">
+          <div>
+            <strong id="homeClubLabel">FC Anime</strong>
+            <div class="muted" id="homeOvrLabel">Media: 0</div>
+          </div>
+          <div style="text-align: center;">
+            <div class="clock-pill" id="matchClock">00'</div>
+            <div class="score-num" style="margin-top: 4px;" id="scoreBoard">0 - 0</div>
+          </div>
+          <div style="text-align: right;">
+            <strong id="awayClubLabel">Rival</strong>
+            <div class="muted" id="awayOvrLabel">Media: 0</div>
+          </div>
+        </div>
+        <div class="log" id="matchLog">Selecciona un club rival y pulsa Iniciar para simular minuto a minuto.</div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 2: SOBRES -->
+    <section id="tab-packs" class="tab-pane">
+      <div class="card">
+        <h2>Sobres</h2>
+        <div class="row" style="margin-bottom: 10px;">
+          <span class="badge b-Oro" id="packCoinsBadge">Monedas: 0</span>
+        </div>
+        <div class="packs-grid" id="packsGrid"></div>
+        <div class="log" id="packLog" style="margin-top: 12px; max-height: 180px;">Abre un sobre para añadir un personaje asegurado a tu club.</div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 3: AMIGOS -->
+    <section id="tab-friends" class="tab-pane">
+      <div class="card">
+        <h2>Duelo contra Amigos</h2>
+        <div class="row" style="margin-bottom: 10px;">
+          <button class="btn-primary" id="createCodeBtn">Crear Código</button>
+          <input id="friendCodeInput" placeholder="CÓDIGO DE AMIGO" maxlength="8" style="text-transform: uppercase;" />
+          <button class="btn-purple" id="joinCodeBtn">Conectar</button>
+        </div>
+        <div class="muted" id="friendStatus" style="margin-bottom: 10px;">Sin sala activa.</div>
+        <button class="btn-gold" id="friendMatchBtn">Simular Amistoso vs Amigo</button>
+        <div class="log" id="friendLog" style="margin-top: 10px;">Crea o introduce un código para jugar contra un amigo.</div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 4: PLANTILLA -->
+    <section id="tab-squad" class="tab-pane">
+      <div class="card">
+        <h2>Plantilla (4-3-3)</h2>
+        <div class="row" style="margin-bottom: 10px;">
+          <span class="badge b-Oro" id="squadOvrBadge">Media del equipo: 0</span>
+          <button class="btn-primary" id="autoBestBtn">Alinear Mejor Media</button>
+        </div>
+        <div id="squadSlots"></div>
+      </div>
+
+      <div class="card">
+        <h3>Personajes del Club (<span id="ownedCount">0</span>)</h3>
+        <div class="row" style="margin-bottom: 10px;">
+          <input id="searchInput" placeholder="Buscar personaje o anime..." style="flex: 1;" />
+          <select id="tierFilter">
+            <option value="TODAS">Todas las cartas</option>
+            <option value="Bronce">Bronce</option>
+            <option value="Plata">Plata</option>
+            <option value="Oro">Oro</option>
+            <option value="Especial">Especiales</option>
+          </select>
+        </div>
+        <div class="roster-list" id="rosterGrid"></div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 5: TOP -->
+    <section id="tab-top" class="tab-pane">
+      <div class="card">
+        <h2>Top Mundial por Media de Equipo</h2>
+        <div class="row" style="margin-bottom: 10px;">
+          <input id="managerNameInput" placeholder="Nombre de tu club / DT" />
+          <button class="btn-primary" id="saveTopBtn">Registrar Media Actual</button>
+          <button id="clearTopBtn">Vaciar Top</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Club / DT</th>
+              <th>Media Equipo</th>
+              <th>Partidos</th>
+            </tr>
+          </thead>
+          <tbody id="topBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- BARRA INFERIOR DE 5 PESTAÑAS -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="tab-match">Partido</button>
+    <button class="nav-btn" data-tab="tab-packs">Sobres</button>
+    <button class="nav-btn" data-tab="tab-friends">Amigos</button>
+    <button class="nav-btn" data-tab="tab-squad">Plantilla</button>
+    <button class="nav-btn" data-tab="tab-top">Top</button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "fc_anime_save_v1";
+    const FORMATION_433 = ["POR", "LI", "DFC", "DFC", "LD", "MC", "MCO", "MC", "EI", "DC", "ED"];
+
+    // 80 personajes de anime originales (sin jugadores reales)
+    // [nombre, anime, pos, rit, tir, pas, reg, def, fis, tecnicaGol, tecnicaAtajada]
+    const ANIME_BASE = [
+      ["Goku", "Dragon Ball", "DC", 88, 91, 80, 86, 74, 89, "Kamehameha Estelar", "Barrera de Energía"],
+      ["Vegeta", "Dragon Ball", "MC", 86, 89, 82, 84, 78, 87, "Big Bang Final", "Destello Defensivo"],
+      ["Gohan", "Dragon Ball", "EI", 85, 87, 79, 83, 72, 82, "Masenko Ascendente", "Bloqueo Potencial"],
+      ["Piccolo", "Dragon Ball", "DFC", 76, 75, 81, 77, 88, 85, "Makankosappo Preciso", "Extensión Elástica"],
+      ["Trunks", "Dragon Ball", "ED", 87, 84, 80, 85, 71, 80, "Corte Ardiente", "Reflejo Temporal"],
+      ["Freezer", "Dragon Ball", "MCO", 85, 88, 83, 86, 68, 79, "Rayo de la Muerte", "Campo Telequinético"],
+      ["Broly", "Dragon Ball", "DC", 86, 92, 70, 78, 77, 94, "Impacto Berserker", "Muro Colosal"],
+      ["Gotenks", "Dragon Ball", "MP", 88, 84, 81, 89, 66, 76, "Dona Galáctica", "Finta Fantasma"],
+      ["Bardock", "Dragon Ball", "SD", 84, 85, 77, 81, 75, 84, "Ráfaga Rebelde", "Resistencia Final"],
+      ["Krillin", "Dragon Ball", "LI", 82, 74, 83, 82, 76, 75, "Kienzan Rasante", "Cruce Solar"],
+      ["Naruto Uzumaki", "Naruto", "DC", 87, 85, 82, 85, 74, 87, "Rasengan Multiclones", "Manto del Zorro"],
+      ["Sasuke Uchiha", "Naruto", "ED", 88, 87, 81, 88, 73, 81, "Chidori Relámpago", "Esquive Sharingan"],
+      ["Kakashi Hatake", "Naruto", "MC", 81, 80, 86, 83, 82, 79, "Colmillo Relámpago", "Muro de Tierra"],
+      ["Gaara", "Naruto", "DFC", 74, 72, 79, 75, 90, 84, "Ataúd de Arena", "Escudo de Arena"],
+      ["Rock Lee", "Naruto", "CAR", 92, 76, 78, 84, 75, 88, "Loto Escondido", "Velocidad Sin Pesas"],
+      ["Itachi Uchiha", "Naruto", "MCO", 83, 85, 87, 88, 77, 76, "Amaterasu Letal", "Ilusión de Cuervos"],
+      ["Minato Namikaze", "Naruto", "LD", 93, 80, 85, 89, 76, 78, "Destello Rasengan", "Marca del Relámpago"],
+      ["Orochimaru", "Naruto", "MCD", 77, 78, 84, 80, 84, 81, "Golpe de Serpiente", "Muda Defensiva"],
+      ["Obito Uchiha", "Naruto", "EI", 86, 83, 80, 86, 77, 82, "Vórtice Kamui", "Paso Intangible"],
+      ["Might Guy", "Naruto", "MC", 88, 85, 79, 82, 80, 90, "Puerta del Tigre", "Bloqueo de Fuego"],
+      ["Monkey D. Luffy", "One Piece", "DC", 87, 86, 78, 87, 74, 90, "Gomu Gomu Red Roc", "Estiramiento Globo"],
+      ["Roronoa Zoro", "One Piece", "DFC", 80, 87, 75, 80, 86, 89, "Santoryu Ogi", "Corte de Acero"],
+      ["Sanji", "One Piece", "ED", 90, 84, 83, 88, 72, 82, "Diable Jambe", "Patada Aérea"],
+      ["Shanks", "One Piece", "MCO", 86, 88, 89, 89, 78, 84, "Kamukari Dorado", "Presión Haki"],
+      ["Portgas D. Ace", "One Piece", "SD", 85, 86, 77, 83, 70, 81, "Puño de Fuego", "Barrera de Llamas"],
+      ["Trafalgar Law", "One Piece", "MC", 82, 83, 87, 85, 80, 79, "Inyección Room", "Cambio Táctico"],
+      ["Kaido", "One Piece", "DFC", 77, 88, 74, 76, 91, 95, "Trueno Bagua", "Piel Escamada"],
+      ["Nico Robin", "One Piece", "MI", 78, 77, 85, 81, 82, 78, "Mil Brazos", "Intercepción Múltiple"],
+      ["Usopp", "One Piece", "SD", 75, 85, 80, 79, 70, 73, "Disparo Estrella", "Trampa Botánica"],
+      ["Marco", "One Piece", "POR", 76, 68, 81, 78, 87, 86, "Impulso Fénix", "Atajada Llama Azul"],
+      ["Ichigo Kurosaki", "Bleach", "DC", 89, 88, 78, 85, 74, 86, "Getsuga Tensho", "Paso Flash"],
+      ["Rukia Kuchiki", "Bleach", "MI", 79, 78, 82, 80, 79, 76, "Danza Lunar Blanca", "Hielo Preventivo"],
+      ["Byakuya Kuchiki", "Bleach", "DFC", 82, 80, 84, 83, 86, 80, "Senbonzakura Kageyoshi", "Muralla de Pétalos"],
+      ["Sosuke Aizen", "Bleach", "MCO", 84, 87, 90, 89, 81, 83, "Hado 90 Kurohitsugi", "Control Absoluto"],
+      ["Kenpachi Zaraki", "Bleach", "DC", 81, 90, 70, 77, 80, 92, "Estocada Sin Límites", "Presión Espiritual"],
+      ["Toshiro Hitsugaya", "Bleach", "MC", 80, 79, 84, 82, 82, 78, "Dragón de Escarcha", "Congelación de Área"],
+      ["Uryu Ishida", "Bleach", "ED", 83, 86, 82, 81, 70, 74, "Flecha Quincy", "Despeje Preciso"],
+      ["Yoruichi Shihoin", "Bleach", "LD", 92, 78, 81, 89, 77, 81, "Relámpago Felino", "Velocidad Felina"],
+      ["Yuji Itadori", "Jujutsu Kaisen", "DC", 85, 84, 76, 82, 75, 88, "Destello Negro", "Golpe Reforzado"],
+      ["Satoru Gojo", "Jujutsu Kaisen", "MCO", 90, 91, 88, 92, 84, 85, "Vacío Púrpura", "Barrera Infinita"],
+      ["Megumi Fushiguro", "Jujutsu Kaisen", "MC", 79, 76, 82, 80, 81, 78, "Enjambre de Sombras", "Cobertura Sombría"],
+      ["Ryomen Sukuna", "Jujutsu Kaisen", "DC", 88, 92, 82, 87, 82, 90, "Corte Desmantelador", "Dominio Carmesí"],
+      ["Nobara Kugisaki", "Jujutsu Kaisen", "EI", 78, 82, 77, 79, 72, 76, "Clavo Resonante", "Bloqueo de Púa"],
+      ["Kentaro Nanami", "Jujutsu Kaisen", "MCD", 77, 79, 83, 79, 85, 84, "Ratio 7:3", "Contención Metódica"],
+      ["Todo Aoi", "Jujutsu Kaisen", "DFC", 80, 78, 84, 81, 86, 88, "Boogie Woogie", "Permuta Defensiva"],
+      ["Tanjiro Kamado", "Demon Slayer", "DC", 82, 82, 79, 81, 76, 83, "Danza del Fuego Solar", "Postura de Agua"],
+      ["Nezuko Kamado", "Demon Slayer", "EI", 83, 81, 74, 81, 76, 84, "Llama Explosiva", "Salto Ágil"],
+      ["Zenitsu Agatsuma", "Demon Slayer", "ED", 92, 80, 75, 85, 69, 74, "Relámpago de Seis Pliegues", "Reflejo Fulminante"],
+      ["Inosuke Hashibira", "Demon Slayer", "SD", 85, 82, 73, 82, 75, 84, "Colmillo de Jabalí", "Instinto Salvaje"],
+      ["Kyojuro Rengoku", "Demon Slayer", "MC", 83, 85, 80, 81, 81, 86, "Novena Postura Ardiente", "Muralla de Fuego"],
+      ["Giyu Tomioka", "Demon Slayer", "DFC", 79, 76, 81, 79, 87, 82, "Calma de Once Posturas", "Desvío Sereno"],
+      ["Muichiro Tokito", "Demon Slayer", "LD", 87, 78, 79, 85, 80, 77, "Neblina Cortante", "Paso de Niebla"],
+      ["Saitama", "One-Punch Man", "DC", 91, 95, 78, 86, 83, 94, "Golpe Normal Letal", "Parada Con Una Mano"],
+      ["Genos", "One-Punch Man", "ED", 86, 86, 78, 82, 73, 80, "Cañón Incinerador", "Propulsor Lateral"],
+      ["Tatsumaki", "One-Punch Man", "MCO", 83, 88, 82, 85, 75, 74, "Tormenta Psíquica", "Escudo Telequinético"],
+      ["Garou", "One-Punch Man", "SD", 87, 87, 81, 89, 80, 85, "Puño de Agua Fluida", "Desvío Marcial"],
+      ["Jotaro Kujo", "JoJo's Bizarre Adventure", "DFC", 81, 87, 80, 82, 88, 89, "Star Platinum Rush", "Precisión de Stand"],
+      ["DIO", "JoJo's Bizarre Adventure", "MCO", 84, 89, 83, 86, 80, 86, "The World Impacto", "Pausa Temporal"],
+      ["Giorno Giovanna", "JoJo's Bizarre Adventure", "MC", 80, 81, 86, 83, 83, 79, "Golpe Dorado", "Escudo Viviente"],
+      ["Josuke Higashikata", "JoJo's Bizarre Adventure", "MCD", 79, 79, 84, 81, 85, 83, "Dora Rush", "Restauración Rápida"],
+      ["Pegasus Seiya", "Saint Seiya", "EI", 86, 84, 78, 83, 73, 81, "Meteoro de Pegaso", "Impulso Cósmico"],
+      ["Phoenix Ikki", "Saint Seiya", "DC", 83, 87, 76, 81, 78, 85, "Ave Fénix Ardiente", "Resurrección Cósmica"],
+      ["Cygnus Hyoga", "Saint Seiya", "MC", 79, 81, 83, 80, 81, 79, "Polvo de Diamantes", "Bloqueo Helado"],
+      ["Virgo Shaka", "Saint Seiya", "MCO", 82, 86, 88, 85, 82, 78, "Tesoro del Cielo", "Defensa Budista"],
+      ["Eren Yeager", "Attack on Titan", "DC", 84, 86, 75, 79, 77, 87, "Embestida Titán", "Cierre de Muralla"],
+      ["Levi Ackerman", "Attack on Titan", "ED", 92, 87, 80, 89, 79, 82, "Giro de Acero", "Corte Relámpago"],
+      ["Mikasa Ackerman", "Attack on Titan", "EI", 87, 85, 77, 84, 78, 84, "Remate de Precisión", "Cobertura Ágil"],
+      ["Reiner Braun", "Attack on Titan", "DFC", 73, 74, 76, 73, 89, 91, "Carga Blindada", "Coraza Completa"],
+      ["Killua Zoldyck", "Hunter x Hunter", "LD", 93, 81, 82, 90, 76, 78, "Godspeed Thunderbolt", "Reflejo Eléctrico"],
+      ["Gon Freecss", "Hunter x Hunter", "DC", 84, 83, 76, 81, 74, 83, "Jajanken Roca", "Salto de Bosque"],
+      ["Hisoka Morow", "Hunter x Hunter", "MCO", 83, 85, 84, 88, 76, 79, "Bungee Gum Trampa", "Rebote Elástico"],
+      ["Kurapika", "Hunter x Hunter", "MC", 81, 80, 85, 82, 83, 79, "Cadena del Juicio", "Bloqueo de Cadena"],
+      ["Edward Elric", "Fullmetal Alchemist", "SD", 82, 84, 82, 84, 75, 77, "Alquimia de Lanza", "Muro Alquímico"],
+      ["Roy Mustang", "Fullmetal Alchemist", "MCO", 80, 88, 83, 81, 72, 75, "Chasquido Ígneo", "Cortina de Humo"],
+      ["Alex Louis Armstrong", "Fullmetal Alchemist", "DFC", 75, 79, 78, 74, 87, 92, "Golpe Artístico", "Muro de Piedra"],
+      ["Lelouch Lamperouge", "Code Geass", "MC", 75, 81, 92, 83, 84, 72, "Tiro Geass Calculado", "Estrategia Perfecta"],
+      ["Rimuru Tempest", "Tensura", "MCO", 86, 89, 88, 88, 83, 85, "Megiddo Solar", "Barrera Multilayer"],
+      ["Sung Jin-Woo", "Solo Leveling", "DC", 90, 90, 81, 88, 78, 86, "Mutilación Sombría", "Guardia de Sombras"],
+      ["Denji", "Chainsaw Man", "SD", 85, 85, 74, 82, 72, 85, "Motosierra Frontal", "Regeneración Rápida"],
+      ["Power", "Chainsaw Man", "EI", 81, 83, 73, 80, 70, 78, "Martillo de Sangre", "Escudo de Sangre"]
+    ];
+
+    // 6 clubes rivales de anime
+    const RIVAL_CLUBS = [
+      { name: "Saiyan United FC", ovr: 86, style: "Ofensivo" },
+      { name: "Konoha Strikers", ovr: 83, style: "Equilibrado" },
+      { name: "Grand Line Rovers", ovr: 84, style: "Aventura" },
+      { name: "Soul Society XI", ovr: 85, style: "Técnico" },
+      { name: "Shibuya Curse FC", ovr: 87, style: "Alta Presión" },
+      { name: "Demon Corps United", ovr: 82, style: "Contragolpe" }
+    ];
+
+    // Sob
